@@ -43,7 +43,19 @@ jobs:
         run: |
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install buildozer cython==0.29.34
+      - name: Fix Android SDK Manager
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | head -n 1)
 
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found"
+            exit 1
+          fi
+
+          mkdir -p "$SDK_ROOT/tools/bin"
+          printf '#!/bin/bash\nexec "%s" "$@"\n' "$SDKMANAGER" > "$SDK_ROOT/tools/bin/sdkmanager"
+          chmod +x "$SDK_ROOT/tools/bin/sdkmanager"
       - name: Build Android APK
         run: |
           buildozer -v android debug
