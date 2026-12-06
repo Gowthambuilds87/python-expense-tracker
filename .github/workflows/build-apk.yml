@@ -1,4 +1,3 @@
-
 name: Build Expense Tracker APK
 
 on:
@@ -15,13 +14,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Install dependencies
+      - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -29,21 +33,19 @@ jobs:
             openjdk-17-jdk \
             python3-pip python3-venv \
             build-essential ccache \
-            autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev \
-            libncursesw5-dev libtinfo6 \
-            cmake libffi-dev libssl-dev \
-            libsqlite3-dev
+            autoconf libtool libltdl-dev \
+            pkg-config zlib1g-dev \
+            libncurses5-dev libncursesw5-dev \
+            libtinfo6 cmake libffi-dev \
+            libssl-dev automake autopoint gettext
 
       - name: Install Buildozer
         run: |
-          python3 -m pip install --user --upgrade pip
-          python3 -m pip install --user \
-            buildozer cython==0.29.33
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install buildozer cython==0.29.34
 
       - name: Build Android APK
         run: |
-          export PATH=$PATH:$HOME/.local/bin
           buildozer -v android debug
 
       - name: Upload APK
